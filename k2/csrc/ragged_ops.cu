@@ -2491,7 +2491,8 @@ struct HashInputIterator {
   __device__ __forceinline__ Hash<T> operator[](int32_t idx) const {
     return Hash<T>{i_[idx], i_[idx], 31, 167};
   }
-  __device__ __forceinline__ HashInputIterator operator+(int32_t offset) const {
+  template <typename OffsetT>
+  __device__ __forceinline__ HashInputIterator operator+(OffsetT offset) const {
     return HashInputIterator(i_ + offset);
   }
   const int32_t *i_;
@@ -2525,9 +2526,16 @@ struct HashOutputIterator {  // outputs just the index of the pair.
       const {
     return HashOutputIteratorDeref<T>(t_);
   }
+  template <typename OffsetT>
   __host__ __device__ __forceinline__ HashOutputIterator
-  operator+(size_t offset) {
+  operator+(OffsetT offset) const {
     return HashOutputIterator{t_ + offset};
+  }
+  template <typename OffsetT>
+  __host__ __device__ __forceinline__ HashOutputIterator &
+  operator+=(OffsetT offset) {
+    t_ += offset;
+    return *this;
   }
   T *t_;
 };

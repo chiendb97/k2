@@ -11,7 +11,7 @@ list(APPEND CMAKE_PREFIX_PATH "${TORCH_DIR}")
 include_directories(${TORCH_DIR}/include/torch/csrc/api/include)
 include_directories(${TORCH_DIR}/include)
 
-if(NOT DEFINED TORCH_LIBRARY)
+if(NOT TARGET torch)
   find_package(Torch REQUIRED)
 endif()
 
@@ -95,13 +95,17 @@ if(K2_WITH_CUDA)
 #
 # It contains only some -Wno-* flags, so it is OK
 # to set them to empty
-  set_property(TARGET torch_cuda
-    PROPERTY
-      INTERFACE_COMPILE_OPTIONS ""
-  )
-  set_property(TARGET torch_cpu
-    PROPERTY
-      INTERFACE_COMPILE_OPTIONS ""
-  )
+  if(TARGET torch_cuda)
+    set_property(TARGET torch_cuda
+      PROPERTY
+        INTERFACE_COMPILE_OPTIONS ""
+    )
+  endif()
+  if(TARGET torch_cpu)
+    set_property(TARGET torch_cpu
+      PROPERTY
+        INTERFACE_COMPILE_OPTIONS ""
+    )
+  endif()
 endif()
 

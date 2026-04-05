@@ -554,8 +554,9 @@ struct PairInputIterator {
   __device__ __forceinline__ Pair<T> operator[](int32_t idx) const {
     return Pair<T>{t_[idx + offset_], idx + offset_};
   }
-  __device__ __forceinline__ PairInputIterator operator+(int32_t offset) {
-    return PairInputIterator{t_, offset + offset_};
+  template <typename OffsetT>
+  __device__ __forceinline__ PairInputIterator operator+(OffsetT offset) const {
+    return PairInputIterator{t_, (int32_t)(offset + offset_)};
   }
   const T *t_;
   int32_t offset_;
@@ -588,9 +589,16 @@ struct PairOutputIterator {  // outputs just the index of the pair.
       const {
     return PairOutputIteratorDeref<T>(i_);
   }
+  template <typename OffsetT>
   __host__ __device__ __forceinline__ PairOutputIterator
-  operator+(int32_t offset) {
+  operator+(OffsetT offset) const {
     return PairOutputIterator{i_ + offset};
+  }
+  template <typename OffsetT>
+  __host__ __device__ __forceinline__ PairOutputIterator &
+  operator+=(OffsetT offset) {
+    i_ += offset;
+    return *this;
   }
   int32_t *i_;
 };

@@ -80,12 +80,15 @@ DeviceInfo GetDeviceInfo() {
   int32_t current_device;
   K2_CUDA_SAFE_CALL(cudaGetDevice(&current_device));
 
+  int clock_rate_khz = 0;
+  K2_CUDA_SAFE_CALL(cudaDeviceGetAttribute(&clock_rate_khz, cudaDevAttrClockRate, current_device));
+  info.gpu_clock_freq = clock_rate_khz / 1000. / 1000.;
+
   cudaDeviceProp prop;
   K2_CUDA_SAFE_CALL(cudaGetDeviceProperties(&prop, current_device));
   info.device_name = prop.name;
   info.compute_capability_major = prop.major;
   info.compute_capability_minor = prop.minor;
-  info.gpu_clock_freq = prop.clockRate / 1000. / 1000.;
   info.warp_size = prop.warpSize;
   info.l2_cache_size = prop.l2CacheSize / 1024. / 1024.;
   info.total_global_mem = prop.totalGlobalMem / 1024. / 1024. / 1024.;
